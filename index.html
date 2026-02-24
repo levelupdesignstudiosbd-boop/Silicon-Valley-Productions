@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Silicon Valley Productions — The Sound of Tomorrow, Today</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+:root {
+  --obsidian: #080808;
+  --deep: #0d0d0d;
+  --surface: #111111;
+  --glass: rgba(255,255,255,0.03);
+  --border: 0.5px solid rgba(255,255,255,0.1);
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --white: #f5f5f0;
+  --grey: rgba(245,245,240,0.55);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'Montserrat', sans-serif;
+  --font-editorial: 'Playfair Display', serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--obsidian);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+#cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s ease;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 0.5px solid rgba(201,168,76,0.6);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, top 0.08s linear, left 0.08s linear;
+}
+body.cursor-hover #cursor-ring {
+  width: 60px; height: 60px;
+  border-color: var(--gold);
+}
+body.cursor-hover #cursor-dot { transform: translate(-50%,-50%) scale(1.5); }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--obsidian); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 99997; opacity: 0.4;
+}
+
+/* ─── HEADER ─── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9000;
+  padding: 0 5%;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 80px;
+  background: rgba(8,8,8,0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: var(--border);
+  transition: height 0.4s ease, background 0.4s ease;
+}
+header.scrolled { height: 64px; background: rgba(8,8,8,0.92); }
+
+.logo-wrap {
+  display: flex; flex-direction: column;
+  text-decoration: none;
+}
+.logo-main {
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 600;
+  letter-spacing: 0.25em;
+  color: var(--white);
+  text-transform: uppercase;
+}
+.logo-sub {
+  font-size: 0.6rem; letter-spacing: 0.35em;
+  color: var(--gold); text-transform: uppercase; font-weight: 400;
+}
+
+nav { display: flex; align-items: center; gap: 2.5rem; }
+nav a, .nav-dropdown > span {
+  font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(245,245,240,0.75); text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+  cursor: none;
+  position: relative;
+}
+nav a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 0.5px;
+  background: var(--gold); transition: width 0.4s ease;
+}
+nav a:hover::after { width: 100%; }
+nav a:hover, .nav-dropdown:hover > span { color: var(--gold); }
+
+.nav-dropdown { position: relative; }
+.nav-dropdown > span { display: flex; align-items: center; gap: 6px; }
+.nav-dropdown > span::after { content: '▾'; font-size: 0.6rem; }
+.dropdown-menu {
+  display: none;
+  position: absolute; top: 140%; left: 50%; transform: translateX(-50%);
+  background: rgba(13,13,13,0.95);
+  backdrop-filter: blur(20px);
+  border: var(--border); border-radius: 2px;
+  min-width: 200px;
+  padding: 0.75rem 0;
+}
+.nav-dropdown:hover .dropdown-menu { display: block; }
+.dropdown-menu a {
+  display: block; padding: 0.6rem 1.2rem;
+  font-size: 0.65rem; letter-spacing: 0.2em;
+  color: rgba(245,245,240,0.7);
+}
+.dropdown-menu a:hover { color: var(--gold); background: rgba(201,168,76,0.05); }
+
+.header-cta {
+  padding: 0.6rem 1.6rem;
+  border: 0.5px solid var(--gold);
+  color: var(--gold) !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background 0.3s ease, color 0.3s ease !important;
+  font-family: var(--font-body);
+  cursor: none;
+}
+.header-cta:hover { background: var(--gold) !important; color: var(--obsidian) !important; }
+.header-cta::after { display: none !important; }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+.hamburger span { width: 24px; height: 0.5px; background: var(--white); display: block; transition: all 0.3s; }
+
+/* ─── HERO ─── */
+.hero {
+  height: 100vh; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1920&q=90&auto=format&fit=crop');
+  background-size: cover; background-position: center;
+  filter: grayscale(0.8) brightness(0.35);
+  transform: scale(1.05);
+  will-change: transform;
+}
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(8,8,8,0.2) 0%, rgba(8,8,8,0.5) 70%, var(--obsidian) 100%);
+}
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center; padding: 0 5%;
+  max-width: 1000px;
+}
+.hero-eyebrow {
+  font-size: 0.65rem; letter-spacing: 0.5em;
+  text-transform: uppercase; color: var(--gold);
+  font-weight: 500; margin-bottom: 2rem;
+  opacity: 0; transform: translateY(20px);
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 300; line-height: 1.0;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  opacity: 0;
+}
+.hero-title em { font-style: italic; color: var(--gold-light); }
+.hero-sub {
+  margin-top: 2rem;
+  font-size: clamp(0.75rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--grey); font-weight: 400;
+  opacity: 0; transform: translateY(20px);
+}
+.hero-actions {
+  margin-top: 3.5rem;
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  opacity: 0; transform: translateY(20px);
+  flex-wrap: wrap;
+}
+.btn-primary {
+  padding: 1rem 2.8rem;
+  background: var(--gold);
+  color: var(--obsidian);
+  font-family: var(--font-body);
+  font-size: 0.65rem; letter-spacing: 0.3em; font-weight: 600;
+  text-transform: uppercase; text-decoration: none;
+  transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+  cursor: none;
+}
+.btn-primary:hover {
+  background: var(--gold-light);
+  box-shadow: 0 0 40px rgba(201,168,76,0.3);
+  transform: translateY(-2px);
+}
+.btn-outline {
+  padding: 1rem 2.8rem;
+  border: 0.5px solid rgba(245,245,240,0.3);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.65rem; letter-spacing: 0.3em; font-weight: 500;
+  text-transform: uppercase; text-decoration: none;
+  transition: border-color 0.3s, color 0.3s, transform 0.3s;
+  cursor: none;
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+.hero-scroll {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+  z-index: 2; opacity: 0;
+}
+.hero-scroll span { font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--grey); }
+.scroll-line {
+  width: 0.5px; height: 50px; background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:0.4;transform:scaleY(0.7)} }
+
+/* ─── SECTION SHARED ─── */
+section { padding: 8rem 5%; }
+.section-eyebrow {
+  font-size: 0.6rem; letter-spacing: 0.5em; text-transform: uppercase;
+  color: var(--gold); font-weight: 500; margin-bottom: 1.2rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-weight: 300; line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+.section-title em { font-style: italic; color: var(--gold-light); }
+.section-body {
+  font-size: 0.88rem; line-height: 1.9;
+  color: var(--grey); max-width: 600px;
+}
+
+/* ─── MARQUEE ─── */
+.marquee-wrap {
+  padding: 2rem 0; border-top: var(--border); border-bottom: var(--border);
+  overflow: hidden; background: var(--deep);
+}
+.marquee-track {
+  display: flex; gap: 5rem; white-space: nowrap;
+  animation: marquee 30s linear infinite;
+  width: max-content;
+}
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.marquee-item {
+  font-family: var(--font-display);
+  font-size: 1.1rem; font-style: italic;
+  color: rgba(245,245,240,0.25); letter-spacing: 0.1em;
+}
+.marquee-item strong { color: var(--gold); font-style: normal; font-weight: 400; }
+
+/* ─── ABOUT ─── */
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6rem; align-items: center; max-width: 1400px; margin: 0 auto;
+}
+.about-img-wrap {
+  position: relative;
+}
+.about-img {
+  width: 100%; aspect-ratio: 3/4; object-fit: cover;
+  filter: grayscale(0.5) brightness(0.8);
+  display: block;
+}
+.about-img-frame {
+  position: absolute; top: 1.5rem; left: 1.5rem; right: -1.5rem; bottom: -1.5rem;
+  border: 0.5px solid rgba(201,168,76,0.25); pointer-events: none; z-index: -1;
+}
+.about-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;
+}
+.stat-item { border-top: 0.5px solid rgba(201,168,76,0.3); padding-top: 1rem; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 3rem; font-weight: 300; color: var(--gold); line-height: 1;
+}
+.stat-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--grey); margin-top: 0.4rem; }
+
+/* ─── SERVICES ─── */
+.services { background: var(--deep); }
+.services-header { text-align: center; margin-bottom: 5rem; }
+.services-header .section-body { margin: 0 auto; text-align: center; }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1px; max-width: 1400px; margin: 0 auto;
+  background: rgba(255,255,255,0.06);
+  border: 0.5px solid rgba(255,255,255,0.06);
+}
+.service-card {
+  background: var(--deep);
+  padding: 3rem 2.5rem;
+  transition: background 0.5s ease, transform 0.5s ease, box-shadow 0.5s ease;
+  cursor: none; position: relative; overflow: hidden;
+}
+.service-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 0.5px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  transform: scaleX(0); transition: transform 0.5s ease;
+}
+.service-card:hover { background: var(--surface); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.service-card:hover::before { transform: scaleX(1); }
+
+.service-num {
+  font-family: var(--font-display);
+  font-size: 4rem; font-weight: 300; line-height: 1;
+  color: rgba(201,168,76,0.15); position: absolute; top: 1.5rem; right: 2rem;
+}
+.service-icon { font-size: 1.5rem; margin-bottom: 1.5rem; }
+.service-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 400; margin-bottom: 1rem;
+  color: var(--white);
+}
+.service-desc { font-size: 0.8rem; line-height: 1.85; color: var(--grey); }
+.service-link {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  margin-top: 1.5rem; font-size: 0.6rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--gold);
+  text-decoration: none; font-weight: 500;
+  transition: gap 0.3s;
+  cursor: none;
+}
+.service-link:hover { gap: 1rem; }
+
+/* ─── NATIONAL SHOWS ─── */
+.shows-section {
+  position: relative;
+}
+.shows-bg {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1501386761578-eaa54b84b3a5?w=1920&q=90&auto=format&fit=crop');
+  background-size: cover; background-position: center;
+  filter: grayscale(1) brightness(0.2);
+}
+.shows-overlay { position: absolute; inset: 0; background: rgba(8,8,8,0.7); }
+.shows-content { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; }
+.shows-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 4rem; }
+.show-card {
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(10px);
+  border: var(--border);
+  padding: 2.5rem 2rem;
+  transition: background 0.4s, box-shadow 0.4s, transform 0.4s;
+  cursor: none;
+}
+.show-card:hover {
+  background: rgba(201,168,76,0.06);
+  box-shadow: 0 0 40px rgba(201,168,76,0.1);
+  transform: scale(1.02);
+}
+.show-tag {
+  font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem; font-weight: 500;
+}
+.show-name {
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 300; color: var(--white); margin-bottom: 1rem;
+}
+.show-desc { font-size: 0.8rem; line-height: 1.8; color: var(--grey); }
+
+/* ─── TALENT GRID ─── */
+.talent-section { background: var(--obsidian); }
+.talent-header { max-width: 1400px; margin: 0 auto 4rem; }
+.talent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1px; max-width: 1400px; margin: 0 auto;
+  background: rgba(255,255,255,0.05);
+}
+.talent-card {
+  position: relative; overflow: hidden; aspect-ratio: 3/4; cursor: none;
+  background: var(--surface);
+}
+.talent-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(0.7) brightness(0.6);
+  transition: filter 0.6s ease, transform 0.6s ease;
+}
+.talent-card:hover img { filter: grayscale(0.2) brightness(0.75); transform: scale(1.05); }
+.talent-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 50%);
+  display: flex; align-items: flex-end; padding: 1.5rem;
+}
+.talent-name { font-family: var(--font-display); font-size: 1.1rem; color: var(--white); font-weight: 400; }
+.talent-role { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-top: 0.2rem; }
+
+/* ─── PHOTO GRID (Gallery) ─── */
+.gallery-section { padding: 6rem 0; background: var(--deep); overflow: hidden; }
+.gallery-label { text-align: center; margin-bottom: 3rem; padding: 0 5%; }
+.photo-mosaic {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 300px 300px;
+  gap: 4px; max-width: 100%;
+}
+.photo-cell { overflow: hidden; }
+.photo-cell img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(0.5) brightness(0.7);
+  transition: filter 0.6s, transform 0.6s;
+}
+.photo-cell:hover img { filter: grayscale(0.1) brightness(0.9); transform: scale(1.04); }
+.photo-cell.tall { grid-row: span 2; }
+
+/* ─── PROCESS ─── */
+.process-section { background: var(--obsidian); }
+.process-steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0; max-width: 1400px; margin: 4rem auto 0;
+  position: relative;
+}
+.process-steps::before {
+  content: ''; position: absolute;
+  top: 2rem; left: 0; right: 0; height: 0.5px;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,0.3), transparent);
+}
+.process-step { padding: 2rem 2rem; position: relative; }
+.step-num {
+  font-family: var(--font-display);
+  font-size: 4rem; font-weight: 300; color: var(--gold);
+  line-height: 1; margin-bottom: 1rem;
+  display: flex; align-items: flex-start;
+}
+.step-num sup { font-size: 1.2rem; margin-top: 0.5rem; }
+.step-title {
+  font-family: var(--font-display); font-size: 1.3rem;
+  color: var(--white); margin-bottom: 0.75rem;
+}
+.step-desc { font-size: 0.78rem; line-height: 1.85; color: var(--grey); }
+
+/* ─── TESTIMONIAL / QUOTE ─── */
+.quote-section {
+  padding: 10rem 5%;
+  position: relative; text-align: center; overflow: hidden;
+}
+.quote-bg {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1920&q=90&auto=format&fit=crop');
+  background-size: cover; background-position: center;
+  filter: grayscale(1) brightness(0.2);
+}
+.quote-overlay { position: absolute; inset: 0; background: rgba(8,8,8,0.75); }
+.quote-content { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; }
+.quote-mark {
+  font-family: var(--font-display); font-size: 8rem;
+  color: var(--gold); opacity: 0.3; line-height: 0.6;
+  margin-bottom: 1rem; display: block;
+}
+.quote-text {
+  font-family: var(--font-display); font-style: italic;
+  font-size: clamp(1.6rem, 3vw, 2.8rem); font-weight: 300;
+  color: var(--white); line-height: 1.4;
+}
+.quote-author {
+  margin-top: 2rem; font-size: 0.65rem; letter-spacing: 0.35em;
+  text-transform: uppercase; color: var(--gold); font-weight: 500;
+}
+
+/* ─── EVENT TYPES ─── */
+.events-section { background: var(--deep); }
+.events-header { max-width: 1400px; margin: 0 auto 4rem; }
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem; max-width: 1400px; margin: 0 auto;
+}
+.event-card {
+  position: relative; overflow: hidden; border-radius: 0;
+  aspect-ratio: 4/3; cursor: none;
+}
+.event-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(0.6) brightness(0.5);
+  transition: filter 0.6s ease, transform 0.7s ease;
+}
+.event-card:hover img { filter: grayscale(0.1) brightness(0.65); transform: scale(1.06); }
+.event-card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.2) 60%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem;
+  transition: background 0.4s;
+}
+.event-card:hover .event-card-overlay { background: linear-gradient(to top, rgba(8,8,8,0.98) 0%, rgba(8,8,8,0.4) 70%, transparent 100%); }
+.event-type { font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+.event-name { font-family: var(--font-display); font-size: 1.6rem; font-weight: 300; color: var(--white); }
+.event-sub { font-size: 0.72rem; color: var(--grey); margin-top: 0.4rem; line-height: 1.6; opacity: 0; transform: translateY(10px); transition: opacity 0.4s 0.1s, transform 0.4s 0.1s; }
+.event-card:hover .event-sub { opacity: 1; transform: translateY(0); }
+
+/* ─── PARTNERS / AGENCIES ─── */
+.partners-section {
+  padding: 5rem 5%; border-top: var(--border); border-bottom: var(--border);
+  background: var(--obsidian);
+}
+.partners-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 5rem; flex-wrap: wrap; justify-content: center; }
+.partners-label { font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.partner-logos { display: flex; align-items: center; gap: 4rem; flex-wrap: wrap; justify-content: center; }
+.partner-name {
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 300;
+  color: rgba(245,245,240,0.25); letter-spacing: 0.1em;
+  transition: color 0.3s;
+}
+.partner-name:hover { color: var(--gold-light); }
+
+/* ─── CONTACT ─── */
+.contact-section {
+  padding: 10rem 5%; background: var(--deep); position: relative; overflow: hidden;
+}
+.contact-section::before {
+  content: '';
+  position: absolute; bottom: -200px; right: -200px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+}
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6rem; max-width: 1400px; margin: 0 auto; align-items: start;
+}
+.contact-form { display: flex; flex-direction: column; gap: 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+.form-field {
+  position: relative; border-bottom: 0.5px solid rgba(255,255,255,0.12);
+  padding: 1.5rem 0; transition: border-color 0.3s;
+}
+.form-field:focus-within { border-color: var(--gold); }
+.form-field label {
+  display: block; font-size: 0.55rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--grey); margin-bottom: 0.5rem; font-weight: 500;
+}
+.form-field input, .form-field select, .form-field textarea {
+  background: transparent; border: none; outline: none;
+  color: var(--white); font-family: var(--font-body); font-size: 0.85rem;
+  font-weight: 300; width: 100%; resize: none;
+  appearance: none;
+}
+.form-field select option { background: var(--deep); }
+.form-field textarea { min-height: 100px; }
+.form-submit {
+  margin-top: 2.5rem;
+  padding: 1.1rem 3rem;
+  background: transparent;
+  border: 0.5px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--font-body); font-size: 0.65rem;
+  letter-spacing: 0.3em; text-transform: uppercase; font-weight: 600;
+  cursor: none; transition: background 0.3s, color 0.3s;
+  align-self: flex-start;
+}
+.form-submit:hover { background: var(--gold); color: var(--obsidian); }
+
+.contact-info { display: flex; flex-direction: column; gap: 3rem; }
+.contact-info-item { border-left: 0.5px solid rgba(201,168,76,0.3); padding-left: 1.5rem; }
+.contact-info-label { font-size: 0.55rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+.contact-info-val { font-family: var(--font-display); font-size: 1.2rem; color: var(--white); line-height: 1.6; }
+.contact-info-val a { color: var(--white); text-decoration: none; transition: color 0.3s; }
+.contact-info-val a:hover { color: var(--gold); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--obsidian); padding: 4rem 5% 2rem;
+  border-top: var(--border);
+}
+.footer-top {
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 3rem; max-width: 1400px; margin: 0 auto;
+}
+.footer-brand .logo-main { font-size: 1rem; }
+.footer-brand p {
+  margin-top: 1rem; font-size: 0.78rem; line-height: 1.8; color: var(--grey);
+  max-width: 280px;
+}
+.footer-col h4 { font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; font-weight: 500; }
+.footer-col a {
+  display: block; color: var(--grey); text-decoration: none;
+  font-size: 0.78rem; margin-bottom: 0.75rem;
+  transition: color 0.3s; cursor: none;
+}
+.footer-col a:hover { color: var(--white); }
+.footer-bottom {
+  max-width: 1400px; margin: 3rem auto 0;
+  padding-top: 2rem; border-top: var(--border);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: gap;
+  gap: 1rem;
+}
+.footer-bottom p { font-size: 0.65rem; color: rgba(245,245,240,0.3); letter-spacing: 0.1em; }
+.footer-socials { display: flex; gap: 1.5rem; }
+.footer-socials a {
+  font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: rgba(245,245,240,0.35); text-decoration: none;
+  transition: color 0.3s; cursor: none;
+}
+.footer-socials a:hover { color: var(--gold); }
+
+/* ─── MOBILE MENU ─── */
+.mobile-menu {
+  display: none; position: fixed; inset: 0;
+  background: rgba(8,8,8,0.98); backdrop-filter: blur(20px);
+  z-index: 8999; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-family: var(--font-display); font-size: 2rem; font-weight: 300;
+  color: var(--white); text-decoration: none; letter-spacing: 0.1em;
+  transition: color 0.3s; cursor: none;
+}
+.mobile-menu a:hover { color: var(--gold); }
+.mobile-close {
+  position: absolute; top: 2rem; right: 5%;
+  background: none; border: none; color: var(--white);
+  font-size: 1.5rem; cursor: none;
+}
+
+/* ─── ANIMATIONS ─── */
+.reveal { opacity: 0; transform: translateY(30px); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  nav { display: none; }
+  .hamburger { display: flex; }
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-img-wrap { display: none; }
+  .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .photo-mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .photo-cell.tall { grid-row: span 1; }
+  .form-row { grid-template-columns: 1fr; }
+  .process-steps::before { display: none; }
+  .partner-logos { gap: 2.5rem; }
+}
+@media (max-width: 580px) {
+  section { padding: 5rem 5%; }
+  .hero-actions { flex-direction: column; }
+  .footer-top { grid-template-columns: 1fr; }
+  .shows-grid { grid-template-columns: 1fr; }
+  .events-grid { grid-template-columns: 1fr; }
+  .photo-mosaic { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── CURSOR ─── -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ─── MOBILE MENU ─── -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#">Home</a>
+  <a href="#services">Services</a>
+  <a href="#shows">National Shows</a>
+  <a href="#talent">Talent & Bands</a>
+  <a href="#events">Events</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- ─── HEADER ─── -->
+<header id="header">
+  <a href="#" class="logo-wrap">
+    <span class="logo-main">Silicon Valley Productions</span>
+    <span class="logo-sub">The Sound of Tomorrow, Today</span>
+  </a>
+
+  <nav>
+    <div class="nav-dropdown">
+      <span>Services</span>
+      <div class="dropdown-menu">
+        <a href="#services">DJ for Hire</a>
+        <a href="#services">Bands for Hire</a>
+        <a href="#services">Event Management</a>
+        <a href="#services">Music & Video Production</a>
+        <a href="#services">Audio Visual & Lighting</a>
+        <a href="#services">SVP School of Music</a>
+      </div>
+    </div>
+    <a href="#shows">National Shows</a>
+    <a href="#talent">Talent & Bands</a>
+    <a href="#events">Events</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#contact" class="header-cta">Book Now</a>
+  </nav>
+
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</header>
+
+<!-- ─── HERO ─── -->
+<section class="hero" id="home">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="heroEyebrow">Woodside, CA · Est. in Silicon Valley</p>
+    <h1 class="hero-title" id="heroTitle">
+      The Sound<br/>of <em>Tomorrow</em>,<br/>Today
+    </h1>
+    <p class="hero-sub" id="heroSub">Premium Entertainment · Live Events · Celebrity Talent</p>
+    <div class="hero-actions" id="heroActions">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#contact" class="btn-outline">Book an Event</a>
+    </div>
+  </div>
+  <div class="hero-scroll" id="heroScroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─── MARQUEE ─── -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item"><strong>DJ &amp; MC</strong> — Professional Performances</span>
+    <span class="marquee-item"><strong>National Shows</strong> — Motortown Magic · American Christmas</span>
+    <span class="marquee-item"><strong>Celebrity Talent</strong> — American Idol · The Voice · AGT</span>
+    <span class="marquee-item"><strong>Corporate Events</strong> — Silicon Valley &amp; Beyond</span>
+    <span class="marquee-item"><strong>Weddings</strong> — Curated Musical Experiences</span>
+    <span class="marquee-item"><strong>Audio Visual</strong> — Lighting, Staging &amp; Sound</span>
+    <span class="marquee-item"><strong>DJ &amp; MC</strong> — Professional Performances</span>
+    <span class="marquee-item"><strong>National Shows</strong> — Motortown Magic · American Christmas</span>
+    <span class="marquee-item"><strong>Celebrity Talent</strong> — American Idol · The Voice · AGT</span>
+    <span class="marquee-item"><strong>Corporate Events</strong> — Silicon Valley &amp; Beyond</span>
+    <span class="marquee-item"><strong>Weddings</strong> — Curated Musical Experiences</span>
+    <span class="marquee-item"><strong>Audio Visual</strong> — Lighting, Staging &amp; Sound</span>
+  </div>
+</div>
+
+<!-- ─── ABOUT ─── -->
+<section id="about" style="background:var(--obsidian);">
+  <div class="about-grid">
+    <div class="about-img-wrap reveal">
+      <img class="about-img"
+        src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=85&auto=format&fit=crop"
+        alt="Joseph Cannizzaro - SVP Founder" loading="lazy"/>
+      <div class="about-img-frame"></div>
+    </div>
+    <div>
+      <p class="section-eyebrow reveal">Our Story</p>
+      <h2 class="section-title reveal">35 Years of<br/><em>Extraordinary</em><br/>Entertainment</h2>
+      <p class="section-body reveal">
+        Silicon Valley Productions is the first agency of its kind, founded by <strong style="color:var(--white)">Joseph Cannizzaro</strong> — music producer, American Idol TV producer, and DJ/MC veteran with over a quarter century of experience. SVP works in close partnership with elite talent agencies CAA, ICM, and William Morris Agency to bring the biggest names in music to your event.
+      </p>
+      <p class="section-body reveal" style="margin-top:1.5rem;">
+        From intimate weddings to major corporate galas, our team crafts bespoke entertainment experiences that leave lasting impressions. We've produced records for over 50 artists from America's most prestigious talent competitions and continue to push the boundaries of live performance.
+      </p>
+      <div class="about-stats">
+        <div class="stat-item reveal">
+          <div class="stat-num">35<span style="font-size:1.5rem">+</span></div>
+          <div class="stat-label">Years in Entertainment</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="stat-num">50<span style="font-size:1.5rem">+</span></div>
+          <div class="stat-label">Artists Produced</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Major Talent Agencies</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Unforgettable Events</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section class="services" id="services">
+  <div class="services-header">
+    <p class="section-eyebrow reveal">What We Do</p>
+    <h2 class="section-title reveal">World-Class <em>Entertainment</em><br/>For Every Occasion</h2>
+    <p class="section-body reveal">From concept to curtain call, SVP delivers fully curated entertainment experiences backed by decades of industry expertise and elite talent connections.</p>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal">
+      <span class="service-num">01</span>
+      <div class="service-icon">🎧</div>
+      <h3 class="service-title">DJ & MC Services</h3>
+      <p class="service-desc">Professional DJ/MC performances tailored to every event. Joseph Cannizzaro brings 25+ years of mastery to every set — reading the room, building energy, and keeping your guests on the floor all night.</p>
+      <a href="#contact" class="service-link">Book Now →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">02</span>
+      <div class="service-icon">🎸</div>
+      <h3 class="service-title">Bands for Hire</h3>
+      <p class="service-desc">Live bands for every genre and occasion. From jazz trios to full-scale rock acts, including Clean Slate and the Gary Brown Jazz Trio, we curate the perfect live sound for your event.</p>
+      <a href="#contact" class="service-link">Book Now →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">03</span>
+      <div class="service-icon">🌟</div>
+      <h3 class="service-title">Celebrity Talent</h3>
+      <p class="service-desc">Access to finalists and fan favorites from American Idol, America's Got Talent, and The Voice. Samantha Johnson, Brandon Rogers, LaToya London, and more — available for your event.</p>
+      <a href="#talent" class="service-link">View Roster →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">04</span>
+      <div class="service-icon">🎭</div>
+      <h3 class="service-title">Event Management</h3>
+      <p class="service-desc">End-to-end event production from concept to execution. Corporate events, weddings, galas, bar & bat mitzvahs, college events, nightclub nights — we handle every detail flawlessly.</p>
+      <a href="#contact" class="service-link">Learn More →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">05</span>
+      <div class="service-icon">💡</div>
+      <h3 class="service-title">Audio Visual & Production</h3>
+      <p class="service-desc">State-of-the-art AV support, architectural lighting design, custom staging, and professional sound production that transforms any venue into a world-class performance space.</p>
+      <a href="#contact" class="service-link">Get a Quote →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">06</span>
+      <div class="service-icon">🎵</div>
+      <h3 class="service-title">Music & Video Production</h3>
+      <p class="service-desc">Studio-grade music production and video services. We've produced records for 50+ national artists and deliver the same elite-level craftsmanship to every client project.</p>
+      <a href="#contact" class="service-link">Start a Project →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── NATIONAL SHOWS ─── -->
+<section class="shows-section" id="shows" style="padding:8rem 5%; position:relative;">
+  <div class="shows-bg"></div>
+  <div class="shows-overlay"></div>
+  <div class="shows-content">
+    <p class="section-eyebrow reveal">Live Theatrical Productions</p>
+    <h2 class="section-title reveal">National <em>Shows</em></h2>
+    <p class="section-body reveal">Fully staged live musical productions featuring cast members from America's biggest TV talent competitions — performances your guests will never forget.</p>
+
+    <div class="shows-grid">
+      <div class="show-card reveal">
+        <div class="show-tag">★ Live Musical</div>
+        <h3 class="show-name">Motortown Magic</h3>
+        <p class="show-desc">A breathtaking tribute to the golden era of Motown music. High-energy performances of iconic classics that get everyone to their feet, celebrating the timeless sound of Detroit's finest.</p>
+      </div>
+      <div class="show-card reveal">
+        <div class="show-tag">★ Holiday Special</div>
+        <h3 class="show-name">American Christmas</h3>
+        <p class="show-desc">A live musical holiday production featuring former finalists from American Idol, America's Got Talent, and The Voice performing beloved Christmas classics for your festive event.</p>
+      </div>
+      <div class="show-card reveal">
+        <div class="show-tag">★ Dance Night</div>
+        <h3 class="show-name">Disco Divas</h3>
+        <p class="show-desc">An electrifying disco spectacular featuring powerhouse vocals and iconic choreography. Perfect for galas, corporate events, and any occasion where you want your guests dancing all night.</p>
+      </div>
+      <div class="show-card reveal">
+        <div class="show-tag">★ Variety</div>
+        <h3 class="show-name">Custom Productions</h3>
+        <p class="show-desc">Bespoke themed shows crafted to your vision. From Motown to Broadway, holiday spectaculars to variety acts — our team builds the perfect performance for your unique event.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TALENT ─── -->
+<section class="talent-section" id="talent">
+  <div class="talent-header">
+    <p class="section-eyebrow reveal">Now Booking</p>
+    <h2 class="section-title reveal">Celebrity <em>Talent</em><br/>& Bands</h2>
+    <p class="section-body reveal">Exclusive access to renowned performers from American Idol, The Voice, and America's Got Talent. These artists deliver concert-level performances for your private event.</p>
+  </div>
+  <div class="talent-grid">
+    <div class="talent-card reveal">
+      <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&q=80&auto=format&fit=crop" alt="Samantha Johnson" loading="lazy"/>
+      <div class="talent-overlay">
+        <div>
+          <div class="talent-name">Samantha Johnson</div>
+          <div class="talent-role">American Idol Finalist</div>
+        </div>
+      </div>
+    </div>
+    <div class="talent-card reveal">
+      <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400&q=80&auto=format&fit=crop" alt="Brandon Rogers" loading="lazy"/>
+      <div class="talent-overlay">
+        <div>
+          <div class="talent-name">Brandon Rogers</div>
+          <div class="talent-role">American Idol · AGT</div>
+        </div>
+      </div>
+    </div>
+    <div class="talent-card reveal">
+      <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80&auto=format&fit=crop" alt="LaToya London" loading="lazy"/>
+      <div class="talent-overlay">
+        <div>
+          <div class="talent-name">LaToya London</div>
+          <div class="talent-role">American Idol Season 3</div>
+        </div>
+      </div>
+    </div>
+    <div class="talent-card reveal">
+      <img src="https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&q=80&auto=format&fit=crop" alt="Chikezie" loading="lazy"/>
+      <div class="talent-overlay">
+        <div>
+          <div class="talent-name">Chikezie</div>
+          <div class="talent-role">American Idol Season 7</div>
+        </div>
+      </div>
+    </div>
+    <div class="talent-card reveal">
+      <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&q=80&auto=format&fit=crop" alt="Lawrence Beamen" loading="lazy"/>
+      <div class="talent-overlay">
+        <div>
+          <div class="talent-name">Lawrence Beamen</div>
+          <div class="talent-role">America's Got Talent</div>
+        </div>
+      </div>
+    </div>
+    <div class="talent-card reveal">
+      <img src="https://images.unsplash.com/photo-1522008342704-6b265bf4d0f7?w=400&q=80&auto=format&fit=crop" alt="Gary Brown Jazz Trio" loading="lazy"/>
+      <div class="talent-overlay">
+        <div>
+          <div class="talent-name">Gary Brown Jazz Trio</div>
+          <div class="talent-role">Live Jazz Band</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EVENTS WE SERVE ─── -->
+<section class="events-section" id="events">
+  <div class="events-header">
+    <p class="section-eyebrow reveal">Every Occasion</p>
+    <h2 class="section-title reveal">Events We <em>Elevate</em></h2>
+    <p class="section-body reveal">No occasion is too big or too intimate. We bring the same extraordinary standard to every event we produce.</p>
+  </div>
+  <div class="events-grid">
+    <div class="event-card reveal">
+      <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=80&auto=format&fit=crop" alt="Weddings" loading="lazy"/>
+      <div class="event-card-overlay">
+        <div class="event-type">Milestone</div>
+        <div class="event-name">Weddings</div>
+        <div class="event-sub">Curated musical journeys for your most important day.</div>
+      </div>
+    </div>
+    <div class="event-card reveal">
+      <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=600&q=80&auto=format&fit=crop" alt="Corporate Events" loading="lazy"/>
+      <div class="event-card-overlay">
+        <div class="event-type">Business</div>
+        <div class="event-name">Corporate Events</div>
+        <div class="event-sub">Impress clients and inspire teams with premium entertainment.</div>
+      </div>
+    </div>
+    <div class="event-card reveal">
+      <img src="https://images.unsplash.com/photo-1485872299829-c673f5194813?w=600&q=80&auto=format&fit=crop" alt="Galas & Charity" loading="lazy"/>
+      <div class="event-card-overlay">
+        <div class="event-type">Prestige</div>
+        <div class="event-name">Galas & Charities</div>
+        <div class="event-sub">Sophisticated productions that command the room.</div>
+      </div>
+    </div>
+    <div class="event-card reveal">
+      <img src="https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=600&q=80&auto=format&fit=crop" alt="Birthday Celebrations" loading="lazy"/>
+      <div class="event-card-overlay">
+        <div class="event-type">Celebration</div>
+        <div class="event-name">Birthdays & Reunions</div>
+        <div class="event-sub">Anniversary parties, milestone birthdays, and class reunions done right.</div>
+      </div>
+    </div>
+    <div class="event-card reveal">
+      <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=600&q=80&auto=format&fit=crop" alt="College Events" loading="lazy"/>
+      <div class="event-card-overlay">
+        <div class="event-type">Campus</div>
+        <div class="event-name">College Events</div>
+        <div class="event-sub">High-energy performances that define the college experience.</div>
+      </div>
+    </div>
+    <div class="event-card reveal">
+      <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=600&q=80&auto=format&fit=crop" alt="Holiday Parties" loading="lazy"/>
+      <div class="event-card-overlay">
+        <div class="event-type">Seasonal</div>
+        <div class="event-name">Holiday Parties</div>
+        <div class="event-sub">Festive productions and entertainment for the season's biggest nights.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GALLERY ─── -->
+<section class="gallery-section" id="gallery">
+  <div class="gallery-label">
+    <p class="section-eyebrow reveal">Gallery</p>
+    <h2 class="section-title reveal" style="text-align:center;">Moments That <em>Last Forever</em></h2>
+  </div>
+  <div class="photo-mosaic">
+    <div class="photo-cell tall">
+      <img src="https://images.unsplash.com/photo-1574391884720-bbc3740c59d1?w=800&q=80&auto=format&fit=crop" alt="Concert" loading="lazy"/>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&q=80&auto=format&fit=crop" alt="DJ" loading="lazy"/>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1501386761578-eaa54b84b3a5?w=600&q=80&auto=format&fit=crop" alt="Live Band" loading="lazy"/>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80&auto=format&fit=crop" alt="Event" loading="lazy"/>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&q=80&auto=format&fit=crop" alt="Crowd" loading="lazy"/>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROCESS ─── -->
+<section class="process-section" style="padding:8rem 5%">
+  <p class="section-eyebrow reveal" style="text-align:center;">How It Works</p>
+  <h2 class="section-title reveal" style="text-align:center;margin-bottom:0;">From Vision to<br/><em>Standing Ovation</em></h2>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num"><sup>#</sup>01</div>
+      <h3 class="step-title">Share Your Vision</h3>
+      <p class="step-desc">Tell us your event goals, date, and budget. The more detail you share, the more precisely we can craft your perfect entertainment lineup.</p>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num"><sup>#</sup>02</div>
+      <h3 class="step-title">Custom Proposals</h3>
+      <p class="step-desc">We present a curated list of talent and production options matched to your vision — from intimate jazz trios to full celebrity productions.</p>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num"><sup>#</sup>03</div>
+      <h3 class="step-title">Production Planning</h3>
+      <p class="step-desc">Our team handles all logistics — from AV and lighting setup to artist coordination — ensuring every detail is executed flawlessly.</p>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num"><sup>#</sup>04</div>
+      <h3 class="step-title">Showtime</h3>
+      <p class="step-desc">Sit back and witness the magic unfold. Your guests experience world-class entertainment while you enjoy the moment you envisioned.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUOTE ─── -->
+<section class="quote-section">
+  <div class="quote-bg"></div>
+  <div class="quote-overlay"></div>
+  <div class="quote-content">
+    <span class="quote-mark">"</span>
+    <p class="quote-text reveal">We don't just book entertainment. We architect experiences that echo in your guests' memories for years to come.</p>
+    <p class="quote-author reveal">— Joseph Cannizzaro, Founder · Silicon Valley Productions</p>
+  </div>
+</section>
+
+<!-- ─── PARTNERS ─── -->
+<div class="partners-section">
+  <div class="partners-inner">
+    <p class="partners-label reveal">Agency Partners</p>
+    <div class="partner-logos">
+      <span class="partner-name reveal">CAA</span>
+      <span class="partner-name reveal">ICM</span>
+      <span class="partner-name reveal">William Morris</span>
+      <span class="partner-name reveal">American Idol</span>
+      <span class="partner-name reveal">The Voice</span>
+      <span class="partner-name reveal">AGT</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CONTACT ─── -->
+<section class="contact-section" id="contact">
+  <div class="contact-grid">
+    <div>
+      <p class="section-eyebrow reveal">Start the Conversation</p>
+      <h2 class="section-title reveal">Let's Create<br/>Something <em>Extraordinary</em></h2>
+      <p class="section-body reveal">Share your event details and we'll respond within 24 hours with a personalized entertainment proposal tailored to your vision and budget.</p>
+
+      <form class="contact-form" style="margin-top:3rem;" onsubmit="return false;">
+        <div class="form-row">
+          <div class="form-field reveal">
+            <label>First Name</label>
+            <input type="text" placeholder="Joseph"/>
+          </div>
+          <div class="form-field reveal">
+            <label>Last Name</label>
+            <input type="text" placeholder="Cannizzaro"/>
+          </div>
+        </div>
+        <div class="form-field reveal">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.com"/>
+        </div>
+        <div class="form-field reveal">
+          <label>Phone Number</label>
+          <input type="tel" placeholder="+1 (650) 000-0000"/>
+        </div>
+        <div class="form-field reveal">
+          <label>Event Type</label>
+          <select>
+            <option value="">Select an event type...</option>
+            <option>Corporate Event</option>
+            <option>Wedding</option>
+            <option>Birthday / Anniversary Party</option>
+            <option>Bar / Bat Mitzvah</option>
+            <option>College Event</option>
+            <option>Casino Night</option>
+            <option>Nightclub / DJ Night</option>
+            <option>Holiday Party</option>
+            <option>National Show / Production</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-field reveal">
+          <label>Event Date & Budget</label>
+          <input type="text" placeholder="Date · Approximate budget"/>
+        </div>
+        <div class="form-field reveal">
+          <label>Tell Us More</label>
+          <textarea placeholder="Share your vision, venue, and any special requests..."></textarea>
+        </div>
+        <button class="form-submit reveal">Send Inquiry →</button>
+      </form>
+    </div>
+
+    <div class="contact-info">
+      <div class="contact-info-item reveal">
+        <div class="contact-info-label">Phone</div>
+        <div class="contact-info-val"><a href="tel:16504549950">1 (650) 454-9950</a></div>
+      </div>
+      <div class="contact-info-item reveal">
+        <div class="contact-info-label">Email</div>
+        <div class="contact-info-val"><a href="mailto:joe@chenoamusic.com">joe@chenoamusic.com</a></div>
+      </div>
+      <div class="contact-info-item reveal">
+        <div class="contact-info-label">Mailing Address</div>
+        <div class="contact-info-val">Silicon Valley Productions<br/>P.O. Box 620214<br/>Woodside, CA 94062<br/>USA</div>
+      </div>
+      <div class="contact-info-item reveal">
+        <div class="contact-info-label">Booking Hours</div>
+        <div class="contact-info-val">Mon – Fri: 9AM – 7PM PST<br/>Weekends: By Appointment</div>
+      </div>
+      <div class="contact-info-item reveal">
+        <div class="contact-info-label">Service Area</div>
+        <div class="contact-info-val">Silicon Valley · Bay Area<br/>National &amp; International Events</div>
+      </div>
+
+      <!-- CTA Block -->
+      <div style="margin-top:2rem;padding:2.5rem;background:var(--glass);border:var(--border);" class="reveal">
+        <p style="font-size:0.6rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;">Book in Time for the Holidays</p>
+        <p style="font-family:var(--font-display);font-size:1.8rem;font-weight:300;line-height:1.3;margin-bottom:1.5rem;">Holiday bookings fill fast. Reserve your date now.</p>
+        <a href="mailto:joe@chenoamusic.com" class="btn-primary" style="display:inline-block;">Check Availability</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo-main">Silicon Valley Productions</div>
+      <div class="logo-sub" style="margin-top:0.3rem;">The Sound of Tomorrow, Today</div>
+      <p>First-of-its-kind entertainment agency connecting clients with the biggest names in music, from national tours to intimate celebrations.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#services">DJ & MC for Hire</a>
+      <a href="#services">Bands for Hire</a>
+      <a href="#services">Event Management</a>
+      <a href="#services">Music & Video Production</a>
+      <a href="#services">Audio Visual & Lighting</a>
+      <a href="#services">SVP School of Music</a>
+    </div>
+    <div class="footer-col">
+      <h4>Productions</h4>
+      <a href="#shows">National Shows</a>
+      <a href="#shows">Motortown Magic</a>
+      <a href="#shows">American Christmas</a>
+      <a href="#shows">Disco Divas</a>
+      <a href="#talent">Celebrity Talent</a>
+      <a href="#talent">Band Roster</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#about">About SVP</a>
+      <a href="#events">Events We Serve</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+      <a href="mailto:joe@chenoamusic.com">joe@chenoamusic.com</a>
+      <a href="tel:16504549950">1 (650) 454-9950</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Silicon Valley Productions · Woodside, CA 94062 · All Rights Reserved</p>
+    <div class="footer-socials">
+      <a href="#">Facebook</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Instagram</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── SCRIPTS ─── -->
+<script>
+// ── Custom Cursor
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  dot.style.left = mouseX + 'px';
+  dot.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .service-card, .show-card, .talent-card, .event-card, .photo-cell').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+// ── Header scroll
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── Mobile menu
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileClose = document.getElementById('mobileClose');
+hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
+mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+// ── GSAP Animations
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero parallax
+window.addEventListener('scroll', () => {
+  const heroBg = document.getElementById('heroBg');
+  if (heroBg) heroBg.style.transform = `scale(1.05) translateY(${window.scrollY * 0.25}px)`;
+});
+
+// Hero entrance
+const tl = gsap.timeline({ delay: 0.3 });
+tl.to('#heroEyebrow', { opacity: 1, y: 0, duration: 1, ease: 'power4.out' })
+  .to('#heroTitle', { opacity: 1, duration: 1.2, ease: 'power4.out' }, '-=0.5')
+  .to('#heroSub', { opacity: 1, y: 0, duration: 0.9, ease: 'power4.out' }, '-=0.7')
+  .to('#heroActions', { opacity: 1, y: 0, duration: 0.9, ease: 'power4.out' }, '-=0.6')
+  .to('#heroScroll', { opacity: 1, duration: 0.8 }, '-=0.4');
+
+// Scroll reveal
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 30 },
+    {
+      opacity: 1, y: 0,
+      duration: 0.9,
+      ease: 'power4.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      },
+      delay: (i % 4) * 0.08
+    }
+  );
+});
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+</script>
+</body>
+</html>
